@@ -1,0 +1,17 @@
+{
+  "name": "wayboard",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @wayboard/frontend dev",
+    "build": "pnpm --filter @wayboard/frontend build",
+    "typecheck": "pnpm --filter @wayboard/frontend typecheck",
+    "test": "pnpm --filter @wayboard/frontend test",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "oxfmt": "latest",
+    "oxlint": "latest"
+  }
+}
