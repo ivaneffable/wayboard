@@ -152,10 +152,7 @@ describe('useCardsByDay', () => {
 
       const { result } = renderHook(() => useCardsByDay(null));
 
-      expect(result.current.map((card) => card.id)).toEqual([
-        unscheduledA!.id,
-        unscheduledB!.id,
-      ]);
+      expect(result.current.map((card) => card.id)).toEqual([unscheduledA!.id, unscheduledB!.id]);
       expect(result.current.every((card) => card.dayIndex === null)).toBe(true);
     });
 

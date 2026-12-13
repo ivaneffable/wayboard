@@ -31,10 +31,7 @@ export function useCard(id: string): Card | undefined {
 
 export function useCardsByDay(dayIndex: number | null): readonly Card[] {
   const cards = useCards();
-  return useMemo(
-    () => cards.filter((card) => card.dayIndex === dayIndex),
-    [cards, dayIndex],
-  );
+  return useMemo(() => cards.filter((card) => card.dayIndex === dayIndex), [cards, dayIndex]);
 }
 
 export function useCardActions(): CardActions {
