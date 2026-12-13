@@ -8,7 +8,8 @@
     "test": "pnpm --filter @wayboard/frontend test",
     "lint": "oxlint",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "prepare": "[ -d .git ] && git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "oxfmt": "latest",
