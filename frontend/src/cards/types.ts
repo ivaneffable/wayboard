@@ -8,7 +8,9 @@ export type Card = {
   createdAt: number; // epoch ms
   updatedAt: number; // epoch ms
 };
-export type CreateCardInput = { title: string } & Partial<Pick<Card, 'notes' | 'dayIndex' | 'x' | 'y'>>;
+export type CreateCardInput = { title: string } & Partial<
+  Pick<Card, 'notes' | 'dayIndex' | 'x' | 'y'>
+>;
 export type UpdateCardPatch = Partial<Pick<Card, 'title' | 'notes' | 'dayIndex' | 'x' | 'y'>>;
 export type CardsSnapshot = {
   readonly byId: Readonly<Record<string, Card>>;
