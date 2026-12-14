@@ -6,6 +6,7 @@ export type CardsStore = {
   createCard: (input: CreateCardInput) => Card;
   updateCard: (id: string, patch: UpdateCardPatch) => Card | undefined;
   deleteCard: (id: string) => boolean;
+  restoreCard: (card: Card, index: number) => boolean;
 };
 
 type UpdatableKey = keyof UpdateCardPatch;
@@ -111,7 +112,22 @@ export function createCardsStore(initialCards?: Card[]): CardsStore {
     return true;
   }
 
-  return { getSnapshot, subscribe, createCard, updateCard, deleteCard };
+  function restoreCard(card: Card, index: number): boolean {
+    if (card.id in snapshot.byId) return false;
+
+    const clampedIndex = Math.max(0, Math.min(index, snapshot.allIds.length));
+    const allIds = [...snapshot.allIds];
+    allIds.splice(clampedIndex, 0, card.id);
+
+    snapshot = {
+      byId: { ...snapshot.byId, [card.id]: card },
+      allIds,
+    };
+    notify();
+    return true;
+  }
+
+  return { getSnapshot, subscribe, createCard, updateCard, deleteCard, restoreCard };
 }
 
 export const cardsStore = createCardsStore();

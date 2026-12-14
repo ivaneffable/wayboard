@@ -285,4 +285,85 @@ describe('createCardsStore', () => {
       expect(listener).not.toHaveBeenCalled();
     });
   });
+
+  describe('Restore card', () => {
+    it('restores in the middle keeping all fields including updatedAt and notifies', () => {
+      const cardA = makeCard({ id: 'a', title: 'A' });
+      const cardB = makeCard({
+        id: 'b',
+        title: 'B',
+        notes: 'Keep me',
+        dayIndex: 2,
+        x: 10,
+        y: 20,
+        createdAt: 1000,
+        updatedAt: 2000,
+      });
+      const cardC = makeCard({ id: 'c', title: 'C' });
+      const store = createCardsStore([cardA, cardC]);
+      const before = store.getSnapshot();
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      const result = store.restoreCard(cardB, 1);
+      const after = store.getSnapshot();
+
+      expect(result).toBe(true);
+      expect(after).not.toBe(before);
+      expect(after.allIds).toEqual(['a', 'b', 'c']);
+      expect(after.byId.b).toBe(cardB);
+      expect(after.byId.b?.updatedAt).toBe(2000);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('appends when restoring at or past the end', () => {
+      const cardA = makeCard({ id: 'a', title: 'A' });
+      const cardB = makeCard({ id: 'b', title: 'B' });
+      const store = createCardsStore([cardA]);
+
+      expect(store.restoreCard(cardB, 1)).toBe(true);
+      expect(store.getSnapshot().allIds).toEqual(['a', 'b']);
+
+      const cardC = makeCard({ id: 'c', title: 'C' });
+      expect(store.restoreCard(cardC, 99)).toBe(true);
+      expect(store.getSnapshot().allIds).toEqual(['a', 'b', 'c']);
+    });
+
+    it('restores into an empty collection', () => {
+      const cardA = makeCard({ id: 'a', title: 'A', updatedAt: 42 });
+      const store = createCardsStore();
+
+      expect(store.restoreCard(cardA, 0)).toBe(true);
+      const snapshot = store.getSnapshot();
+      expect(snapshot.allIds).toEqual(['a']);
+      expect(snapshot.byId.a).toBe(cardA);
+    });
+
+    it('clamps a negative index to the start', () => {
+      const cardA = makeCard({ id: 'a', title: 'A' });
+      const cardB = makeCard({ id: 'b', title: 'B' });
+      const store = createCardsStore([cardA]);
+
+      expect(store.restoreCard(cardB, -5)).toBe(true);
+      expect(store.getSnapshot().allIds).toEqual(['b', 'a']);
+    });
+  });
+
+  describe('Quiet no-op for restore', () => {
+    it('returns false for an existing id without notifying or changing the snapshot', () => {
+      const cardA = makeCard({ id: 'a', title: 'A' });
+      const store = createCardsStore([cardA]);
+      const before = store.getSnapshot();
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      const duplicate = makeCard({ id: 'a', title: 'Different', updatedAt: 999 });
+      const result = store.restoreCard(duplicate, 0);
+
+      expect(result).toBe(false);
+      expect(store.getSnapshot()).toBe(before);
+      expect(store.getSnapshot().byId.a).toBe(cardA);
+      expect(listener).not.toHaveBeenCalled();
+    });
+  });
 });

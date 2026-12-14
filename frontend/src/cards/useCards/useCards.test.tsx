@@ -1,13 +1,21 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
-import * as barrel from './index';
-import { cardsStore } from './cardsStore';
-import { useCard, useCardActions, useCards, useCardsByDay } from './useCards';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-afterEach(() => {
-  for (const id of cardsStore.getSnapshot().allIds) {
-    cardsStore.deleteCard(id);
-  }
+let barrel: typeof import('./index');
+let cardsHistory: typeof import('./cardsHistory').cardsHistory;
+let cardsStore: typeof import('./cardsStore').cardsStore;
+let useCard: typeof import('./useCards').useCard;
+let useCardActions: typeof import('./useCards').useCardActions;
+let useCards: typeof import('./useCards').useCards;
+let useCardsByDay: typeof import('./useCards').useCardsByDay;
+let useUndoRedo: typeof import('./useCards').useUndoRedo;
+
+beforeEach(async () => {
+  vi.resetModules();
+  barrel = await import('./index');
+  ({ cardsHistory } = await import('./cardsHistory'));
+  ({ cardsStore } = await import('./cardsStore'));
+  ({ useCard, useCardActions, useCards, useCardsByDay, useUndoRedo } = await import('./useCards'));
 });
 
 describe('useCards', () => {
@@ -234,18 +242,174 @@ describe('useCardActions', () => {
       expect(result.current.updateCard).toBe(first.updateCard);
       expect(result.current.deleteCard).toBe(first.deleteCard);
     });
+
+    it('returns the collection results for no-op update and delete', () => {
+      const { result: actions } = renderHook(() => useCardActions());
+
+      let card: ReturnType<(typeof actions.current)['createCard']>;
+      act(() => {
+        card = actions.current.createCard({ title: 'A' });
+      });
+
+      let updated: ReturnType<(typeof actions.current)['updateCard']>;
+      let deletedUnknown: boolean;
+      act(() => {
+        updated = actions.current.updateCard(card!.id, { title: 'A' });
+        deletedUnknown = actions.current.deleteCard('missing');
+      });
+
+      expect(updated).toBeUndefined();
+      expect(deletedUnknown!).toBe(false);
+    });
+
+    it('records undo history for a change made through the actions', () => {
+      const { result: list } = renderHook(() => useCards());
+      const { result: actions } = renderHook(() => useCardActions());
+
+      let cardA: ReturnType<(typeof actions.current)['createCard']>;
+      let cardB: ReturnType<(typeof actions.current)['createCard']>;
+      let cardC: ReturnType<(typeof actions.current)['createCard']>;
+      act(() => {
+        cardA = actions.current.createCard({ title: 'A' });
+        cardB = actions.current.createCard({ title: 'B' });
+        cardC = actions.current.createCard({ title: 'C' });
+      });
+
+      act(() => {
+        actions.current.deleteCard(cardB!.id);
+      });
+
+      expect(list.current.map((card) => card.id)).toEqual([cardA!.id, cardC!.id]);
+
+      let undone: boolean;
+      act(() => {
+        undone = cardsHistory.undo();
+      });
+
+      expect(undone!).toBe(true);
+      expect(list.current.map((card) => card.id)).toEqual([cardA!.id, cardB!.id, cardC!.id]);
+      expect(list.current[1]).toEqual(cardB!);
+    });
+  });
+});
+
+describe('useUndoRedo', () => {
+  describe('Reactive undo/redo status', () => {
+    it('flags follow recorded changes', () => {
+      const { result: actions } = renderHook(() => useCardActions());
+      const { result } = renderHook(() => useUndoRedo());
+
+      expect(result.current.canUndo).toBe(false);
+      expect(result.current.canRedo).toBe(false);
+
+      act(() => {
+        actions.current.createCard({ title: 'A' });
+      });
+
+      expect(result.current.canUndo).toBe(true);
+      expect(result.current.canRedo).toBe(false);
+    });
+
+    it('flags follow undo and redo', () => {
+      const { result: actions } = renderHook(() => useCardActions());
+      const { result } = renderHook(() => useUndoRedo());
+
+      act(() => {
+        actions.current.createCard({ title: 'A' });
+      });
+
+      act(() => {
+        result.current.undo();
+      });
+
+      expect(result.current.canUndo).toBe(false);
+      expect(result.current.canRedo).toBe(true);
+
+      act(() => {
+        result.current.redo();
+      });
+
+      expect(result.current.canUndo).toBe(true);
+      expect(result.current.canRedo).toBe(false);
+    });
+
+    it('re-renders when flags change', () => {
+      const { result: actions } = renderHook(() => useCardActions());
+
+      let renders = 0;
+      renderHook(() => {
+        renders++;
+        return useUndoRedo();
+      });
+
+      const rendersBefore = renders;
+
+      act(() => {
+        actions.current.createCard({ title: 'A' });
+      });
+
+      expect(renders).toBeGreaterThan(rendersBefore);
+    });
+
+    it('does not re-render on a card change that leaves flags unchanged', () => {
+      const { result: actions } = renderHook(() => useCardActions());
+
+      act(() => {
+        actions.current.createCard({ title: 'A' });
+      });
+
+      let renders = 0;
+      renderHook(() => {
+        renders++;
+        return useUndoRedo();
+      });
+
+      const rendersBefore = renders;
+
+      act(() => {
+        cardsStore.createCard({ title: 'External' });
+      });
+
+      expect(renders).toBe(rendersBefore);
+    });
+
+    it('keeps stable undo and redo references across flag changes', () => {
+      const { result: actions } = renderHook(() => useCardActions());
+      const { result, rerender } = renderHook(() => useUndoRedo());
+
+      const first = result.current;
+      const { undo, redo } = first;
+
+      rerender();
+
+      expect(result.current).toBe(first);
+      expect(result.current.undo).toBe(undo);
+      expect(result.current.redo).toBe(redo);
+
+      act(() => {
+        actions.current.createCard({ title: 'A' });
+      });
+
+      expect(result.current).not.toBe(first);
+      expect(result.current.undo).toBe(undo);
+      expect(result.current.redo).toBe(redo);
+    });
   });
 });
 
 describe('useCards barrel', () => {
-  it('exports only the four hooks', () => {
+  it('exports only the five hooks', () => {
     expect(Object.keys(barrel).sort()).toEqual([
       'useCard',
       'useCardActions',
       'useCards',
       'useCardsByDay',
+      'useUndoRedo',
     ]);
     expect(barrel).not.toHaveProperty('cardsStore');
     expect(barrel).not.toHaveProperty('createCardsStore');
+    expect(barrel).not.toHaveProperty('cardsHistory');
+    expect(barrel).not.toHaveProperty('createCardsHistory');
+    expect(barrel).not.toHaveProperty('restoreCard');
   });
 });
