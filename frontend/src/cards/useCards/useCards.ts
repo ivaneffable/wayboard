@@ -1,5 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Card, CreateCardInput, UpdateCardPatch } from '../types';
+import type { HistoryStatus } from './cardsHistory';
+import { cardsHistory } from './cardsHistory';
 import { cardsStore } from './cardsStore';
 
 type CardActions = {
@@ -8,10 +10,15 @@ type CardActions = {
   deleteCard: (id: string) => boolean;
 };
 
+type UndoRedo = HistoryStatus & {
+  undo: () => boolean;
+  redo: () => boolean;
+};
+
 const cardActions: CardActions = {
-  createCard: cardsStore.createCard,
-  updateCard: cardsStore.updateCard,
-  deleteCard: cardsStore.deleteCard,
+  createCard: cardsHistory.createCard,
+  updateCard: cardsHistory.updateCard,
+  deleteCard: cardsHistory.deleteCard,
 };
 
 export function useCards(): readonly Card[] {
@@ -36,4 +43,16 @@ export function useCardsByDay(dayIndex: number | null): readonly Card[] {
 
 export function useCardActions(): CardActions {
   return cardActions;
+}
+
+export function useUndoRedo(): UndoRedo {
+  const status = useSyncExternalStore(cardsHistory.subscribe, cardsHistory.getStatus);
+  return useMemo(
+    () => ({
+      undo: cardsHistory.undo,
+      redo: cardsHistory.redo,
+      ...status,
+    }),
+    [status],
+  );
 }
