@@ -6,6 +6,7 @@
     "build": "pnpm --filter @wayboard/frontend build",
     "typecheck": "pnpm --filter @wayboard/frontend typecheck",
     "test": "pnpm --filter @wayboard/frontend test",
+    "deps:check": "pnpm --filter @wayboard/frontend deps:check",
     "lint": "oxlint",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
