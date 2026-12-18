@@ -1,15 +1,19 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let App: typeof import('./App').App;
 let cardsHistory: typeof import('./cards/useCards/cardsHistory').cardsHistory;
 let cardsStore: typeof import('./cards/useCards/cardsStore').cardsStore;
+let useCardActions: typeof import('./cards/useCards').useCardActions;
+let useRunAction: typeof import('./actions/useActions').useRunAction;
 
 beforeEach(async () => {
   vi.resetModules();
   ({ App } = await import('./App'));
   ({ cardsHistory } = await import('./cards/useCards/cardsHistory'));
   ({ cardsStore } = await import('./cards/useCards/cardsStore'));
+  ({ useCardActions } = await import('./cards/useCards'));
+  ({ useRunAction } = await import('./actions/useActions'));
 });
 
 function pressModZ(
@@ -22,6 +26,10 @@ function pressModZ(
     ctrlKey: true,
     shiftKey: options.shift ?? false,
   });
+}
+
+function getViewButton(name: 'Board' | 'Itinerary') {
+  return screen.getByRole('button', { name });
 }
 
 describe('App', () => {
@@ -118,5 +126,93 @@ describe('App', () => {
     });
 
     expect(cardsStore.getSnapshot().byId[cardId!]).toBeUndefined();
+  });
+
+  it('shows Board by default and does not mount Itinerary', () => {
+    render(<App />);
+
+    expect(screen.getByRole('region', { name: 'Board' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Itinerary' })).not.toBeInTheDocument();
+    expect(getViewButton('Board')).toHaveAttribute('aria-pressed', 'true');
+    expect(getViewButton('Itinerary')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('switches to Itinerary and back through the header buttons', () => {
+    render(<App />);
+
+    fireEvent.click(getViewButton('Itinerary'));
+
+    expect(screen.getByRole('region', { name: 'Itinerary' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Board' })).not.toBeInTheDocument();
+    expect(getViewButton('Itinerary')).toHaveAttribute('aria-pressed', 'true');
+    expect(getViewButton('Board')).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(getViewButton('Board'));
+
+    expect(screen.getByRole('region', { name: 'Board' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Itinerary' })).not.toBeInTheDocument();
+    expect(getViewButton('Board')).toHaveAttribute('aria-pressed', 'true');
+    expect(getViewButton('Itinerary')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('keeps the active view when its switcher button is clicked', () => {
+    render(<App />);
+
+    fireEvent.click(getViewButton('Board'));
+
+    expect(screen.getByRole('region', { name: 'Board' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Itinerary' })).not.toBeInTheDocument();
+    expect(getViewButton('Board')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('switches views through view.board and view.itinerary actions', () => {
+    render(<App />);
+    const { result } = renderHook(() => useRunAction());
+
+    let switched: boolean | undefined;
+    act(() => {
+      switched = result.current('view.itinerary');
+    });
+
+    expect(switched).toBe(true);
+    expect(screen.getByRole('region', { name: 'Itinerary' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Board' })).not.toBeInTheDocument();
+
+    let activeViewResult: boolean | undefined;
+    act(() => {
+      activeViewResult = result.current('view.itinerary');
+    });
+    expect(activeViewResult).toBe(false);
+    expect(screen.getByRole('region', { name: 'Itinerary' })).toBeInTheDocument();
+
+    act(() => {
+      switched = result.current('view.board');
+    });
+
+    expect(switched).toBe(true);
+    expect(screen.getByRole('region', { name: 'Board' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Itinerary' })).not.toBeInTheDocument();
+
+    act(() => {
+      activeViewResult = result.current('view.board');
+    });
+    expect(activeViewResult).toBe(false);
+    expect(screen.getByRole('region', { name: 'Board' })).toBeInTheDocument();
+  });
+
+  it('shows a seeded card in both Board and Itinerary views', () => {
+    const { createCard } = useCardActions();
+
+    act(() => {
+      createCard({ title: 'Museum', dayIndex: 0 });
+    });
+
+    render(<App />);
+
+    expect(screen.getByRole('region', { name: 'Board' }).textContent).toContain('Museum');
+
+    fireEvent.click(getViewButton('Itinerary'));
+
+    expect(screen.getByRole('region', { name: 'Itinerary' }).textContent).toContain('Museum');
   });
 });
