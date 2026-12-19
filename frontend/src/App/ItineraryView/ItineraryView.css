@@ -27,3 +27,11 @@
 .itinerary-card-number {
   grid-row: 1 / span 2;
 }
+
+.itinerary-card .card-controls {
+  grid-column: 2;
+}
+
+.card-controls {
+  display: flex;
+}

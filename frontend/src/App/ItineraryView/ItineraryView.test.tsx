@@ -1,18 +1,35 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let ItineraryView: typeof import('./index').ItineraryView;
-let useCardActions: typeof import('../cards/useCards').useCardActions;
+let cardsStore: typeof import('../../cards/useCards/cardsStore').cardsStore;
+let useCardActions: typeof import('../../cards').useCardActions;
 
 beforeEach(async () => {
   vi.resetModules();
   ({ ItineraryView } = await import('./index'));
-  ({ useCardActions } = await import('../cards/useCards'));
+  ({ cardsStore } = await import('../../cards/useCards/cardsStore'));
+  ({ useCardActions } = await import('../../cards'));
 });
+
+function renderItinerary(
+  props: {
+    onCreateCard?: () => void;
+    onEditCard?: (cardId: string) => void;
+  } = {},
+) {
+  const onCreateCard = props.onCreateCard ?? vi.fn();
+  const onEditCard = props.onEditCard ?? vi.fn();
+  return {
+    onCreateCard,
+    onEditCard,
+    ...render(<ItineraryView onCreateCard={onCreateCard} onEditCard={onEditCard} />),
+  };
+}
 
 describe('ItineraryView', () => {
   it('shows the empty state when there are no cards', () => {
-    render(<ItineraryView />);
+    renderItinerary();
 
     const itinerary = screen.getByRole('region', { name: 'Itinerary' });
     expect(within(itinerary).getByText('No stops scheduled yet')).toBeInTheDocument();
@@ -27,7 +44,7 @@ describe('ItineraryView', () => {
       createCard({ title: 'Airport', dayIndex: null });
     });
 
-    render(<ItineraryView />);
+    renderItinerary();
 
     const itinerary = screen.getByRole('region', { name: 'Itinerary' });
     const dayHeadings = within(itinerary).getAllByRole('heading', { level: 2 });
@@ -48,7 +65,7 @@ describe('ItineraryView', () => {
       createCard({ title: 'Solo day', dayIndex: 1 });
     });
 
-    render(<ItineraryView />);
+    renderItinerary();
 
     const itinerary = screen.getByRole('region', { name: 'Itinerary' });
 
@@ -68,5 +85,43 @@ describe('ItineraryView', () => {
     expect(within(day2Group).getByText('1 card')).toBeInTheDocument();
     expect(within(day2Group).getByText('01')).toBeInTheDocument();
     expect(within(day2Group).getByRole('heading', { name: 'Solo day' })).toBeInTheDocument();
+  });
+
+  it('calls onEditCard with the card id when Edit is activated', () => {
+    const { createCard } = useCardActions();
+    let cardId = '';
+
+    act(() => {
+      cardId = createCard({ title: 'Museum', dayIndex: 0 }).id;
+    });
+
+    const { onEditCard } = renderItinerary();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Museum' }));
+
+    expect(onEditCard).toHaveBeenCalledTimes(1);
+    expect(onEditCard).toHaveBeenCalledWith(cardId);
+  });
+
+  it('removes the card from the store when Delete is activated', () => {
+    const { createCard } = useCardActions();
+    let cardId = '';
+
+    act(() => {
+      cardId = createCard({ title: 'Museum', dayIndex: 0 }).id;
+    });
+
+    renderItinerary();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Museum' }));
+
+    expect(cardsStore.getSnapshot().byId[cardId]).toBeUndefined();
+    expect(screen.queryByRole('heading', { name: 'Museum' })).not.toBeInTheDocument();
+  });
+
+  it('calls onCreateCard from the empty-state Add your first card button', () => {
+    const { onCreateCard } = renderItinerary();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add your first card' }));
+
+    expect(onCreateCard).toHaveBeenCalledTimes(1);
   });
 });

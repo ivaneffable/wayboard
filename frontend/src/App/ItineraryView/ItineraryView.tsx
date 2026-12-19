@@ -1,12 +1,15 @@
 import { useMemo } from 'react';
-import { formatDayLabel } from '../cards/formatDayLabel';
-import type { Card } from '../cards/types';
-import { useCards } from '../cards/useCards';
+import { formatDayLabel, useCardActions, useCards, type Card } from '../../cards';
 import './ItineraryView.css';
 
 type DayGroup = {
   dayIndex: number | null;
   cards: Card[];
+};
+
+type ItineraryViewProps = {
+  onCreateCard: () => void;
+  onEditCard: (cardId: string) => void;
 };
 
 function groupCardsByDay(cards: readonly Card[]): DayGroup[] {
@@ -45,14 +48,18 @@ function formatCardCount(count: number): string {
   return count === 1 ? '1 card' : `${count} cards`;
 }
 
-export function ItineraryView() {
+export function ItineraryView({ onCreateCard, onEditCard }: ItineraryViewProps) {
   const cards = useCards();
+  const { deleteCard } = useCardActions();
   const groups = useMemo(() => groupCardsByDay(cards), [cards]);
 
   if (cards.length === 0) {
     return (
       <section className="itinerary-view" aria-label="Itinerary">
         <p className="view-empty">No stops scheduled yet</p>
+        <button type="button" onClick={onCreateCard}>
+          Add your first card
+        </button>
       </section>
     );
   }
@@ -72,6 +79,22 @@ export function ItineraryView() {
                 <span className="itinerary-card-number">{String(index + 1).padStart(2, '0')}</span>
                 <h3>{card.title}</h3>
                 {card.notes !== '' && <p>{card.notes}</p>}
+                <div className="card-controls">
+                  <button
+                    type="button"
+                    aria-label={`Edit ${card.title}`}
+                    onClick={() => onEditCard(card.id)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${card.title}`}
+                    onClick={() => deleteCard(card.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </li>
             ))}
           </ol>
