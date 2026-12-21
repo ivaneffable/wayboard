@@ -1,19 +1,19 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let App: typeof import('./App').App;
-let cardsHistory: typeof import('./cards/useCards/cardsHistory').cardsHistory;
-let cardsStore: typeof import('./cards/useCards/cardsStore').cardsStore;
-let useCardActions: typeof import('./cards/useCards').useCardActions;
-let useRunAction: typeof import('./actions/useActions').useRunAction;
+let cardsHistory: typeof import('../cards/useCards/cardsHistory').cardsHistory;
+let cardsStore: typeof import('../cards/useCards/cardsStore').cardsStore;
+let useCardActions: typeof import('../cards').useCardActions;
+let useRunAction: typeof import('../actions').useRunAction;
 
 beforeEach(async () => {
   vi.resetModules();
   ({ App } = await import('./App'));
-  ({ cardsHistory } = await import('./cards/useCards/cardsHistory'));
-  ({ cardsStore } = await import('./cards/useCards/cardsStore'));
-  ({ useCardActions } = await import('./cards/useCards'));
-  ({ useRunAction } = await import('./actions/useActions'));
+  ({ cardsHistory } = await import('../cards/useCards/cardsHistory'));
+  ({ cardsStore } = await import('../cards/useCards/cardsStore'));
+  ({ useCardActions } = await import('../cards'));
+  ({ useRunAction } = await import('../actions'));
 });
 
 function pressModZ(
@@ -214,5 +214,86 @@ describe('App', () => {
     fireEvent.click(getViewButton('Itinerary'));
 
     expect(screen.getByRole('region', { name: 'Itinerary' }).textContent).toContain('Museum');
+  });
+
+  it('shows the Workspace actions dock with New card, Undo and Redo, Undo and Redo disabled on load', () => {
+    render(<App />);
+
+    const dock = screen.getByRole('complementary', { name: 'Workspace actions' });
+    expect(
+      within(dock)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['New card', 'Undo', 'Redo']);
+    expect(within(dock).getByRole('button', { name: 'New card' })).toBeEnabled();
+    expect(within(dock).getByRole('button', { name: 'Undo' })).toBeDisabled();
+    expect(within(dock).getByRole('button', { name: 'Redo' })).toBeDisabled();
+  });
+
+  it('opens the Create dialog from the empty-state Add your first card button', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add your first card' }));
+
+    expect(screen.getByRole('dialog', { name: 'New card' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'New card' })).toBeInTheDocument();
+  });
+
+  it('creates, edits, deletes, and restores a card through the toolbar', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'New card' }));
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Senso-ji Temple' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next day' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create card' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    const createdCard = screen.getByRole('heading', { name: 'Senso-ji Temple' }).closest('li');
+    expect(createdCard).not.toBeNull();
+    expect(Number.parseFloat(createdCard!.style.left)).toBeGreaterThanOrEqual(40);
+    expect(Number.parseFloat(createdCard!.style.top)).toBeGreaterThanOrEqual(40);
+    expect(screen.getByRole('region', { name: 'Board' }).textContent).toContain('Day 1');
+
+    fireEvent.click(getViewButton('Itinerary'));
+
+    const itinerary = screen.getByRole('region', { name: 'Itinerary' });
+    expect(itinerary.textContent).toContain('Senso-ji Temple');
+    expect(within(itinerary).getByRole('heading', { name: 'Day 1' })).toBeInTheDocument();
+
+    fireEvent.click(getViewButton('Board'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Senso-ji Temple' }));
+
+    expect(screen.getByRole('dialog', { name: 'Edit card' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Museum' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next day' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Board' }).textContent).toContain('Museum');
+    expect(screen.getByRole('region', { name: 'Board' }).textContent).toContain('Day 2');
+    expect(screen.queryByRole('heading', { name: 'Senso-ji Temple' })).not.toBeInTheDocument();
+
+    fireEvent.click(getViewButton('Itinerary'));
+
+    const editedItinerary = screen.getByRole('region', { name: 'Itinerary' });
+    expect(editedItinerary.textContent).toContain('Museum');
+    expect(within(editedItinerary).getByRole('heading', { name: 'Day 2' })).toBeInTheDocument();
+    expect(
+      within(editedItinerary).queryByRole('heading', { name: 'Day 1' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(getViewButton('Board'));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Museum' }));
+
+    expect(screen.queryByRole('heading', { name: 'Museum' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(screen.getByRole('heading', { name: 'Museum' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
+
+    expect(screen.queryByRole('heading', { name: 'Museum' })).not.toBeInTheDocument();
   });
 });

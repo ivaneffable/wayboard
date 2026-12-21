@@ -1,15 +1,21 @@
 import { useState } from 'react';
-import { useRegisterActions, useShortcutListener } from './actions/useActions';
-import { BoardView } from './board';
-import { useUndoRedo } from './cards/useCards';
-import { ItineraryView } from './itinerary';
+import { ActionToolbar } from './ActionToolbar';
+import { useRegisterActions, useShortcutListener } from '../actions';
+import { BoardView } from './BoardView';
+import { CardDialog } from './CardDialog';
+import { useUndoRedo } from '../cards';
+import { ItineraryView } from './ItineraryView';
 import './App.css';
+
+type DialogState = null | { mode: 'create' } | { mode: 'edit'; cardId: string };
 
 export function App() {
   const [activeView, setActiveView] = useState<'board' | 'itinerary'>('board');
+  const [dialogState, setDialogState] = useState<DialogState>(null);
   const { undo, redo, canUndo, canRedo } = useUndoRedo();
 
   useRegisterActions([
+    { id: 'card.create', label: 'New card', run: () => setDialogState({ mode: 'create' }) },
     { id: 'history.undo', label: 'Undo', shortcut: '$mod+z', enabled: canUndo, run: undo },
     {
       id: 'history.redo',
@@ -33,6 +39,9 @@ export function App() {
   ]);
   useShortcutListener();
 
+  const openCreateDialog = () => setDialogState({ mode: 'create' });
+  const openEditDialog = (cardId: string) => setDialogState({ mode: 'edit', cardId });
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -53,9 +62,20 @@ export function App() {
             Itinerary
           </button>
         </nav>
-        <div className="app-header-actions" />
       </header>
-      <main className="app-main">{activeView === 'board' ? <BoardView /> : <ItineraryView />}</main>
+      <div className="app-body">
+        <ActionToolbar />
+        <main className="app-main">
+          {activeView === 'board' ? (
+            <BoardView onCreateCard={openCreateDialog} onEditCard={openEditDialog} />
+          ) : (
+            <ItineraryView onCreateCard={openCreateDialog} onEditCard={openEditDialog} />
+          )}
+        </main>
+      </div>
+      {dialogState !== null && (
+        <CardDialog dialogState={dialogState} onClose={() => setDialogState(null)} />
+      )}
     </div>
   );
 }

@@ -7,27 +7,27 @@
 }
 
 .app-header {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   flex-shrink: 0;
 }
 
 .app-brand {
-  flex: 1;
   margin: 0;
 }
 
 .view-switcher {
   display: flex;
   flex-direction: row;
-  flex: 0 0 auto;
   gap: 0.5rem;
 }
 
-.app-header-actions {
+.app-body {
+  display: flex;
+  flex-direction: row;
   flex: 1;
-  min-width: 0;
+  min-height: 0;
 }
 
 .app-main {
