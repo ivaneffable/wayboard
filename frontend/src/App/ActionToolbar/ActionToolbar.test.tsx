@@ -45,7 +45,7 @@ describe('ActionToolbar', () => {
       />,
     );
 
-    expect(toolbarButtons().map((button) => button.textContent)).toEqual([
+    expect(toolbarButtons().map((button) => button.getAttribute('aria-label'))).toEqual([
       'New card',
       'Undo',
       'Redo',

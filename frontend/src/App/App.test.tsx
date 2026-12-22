@@ -223,7 +223,7 @@ describe('App', () => {
     expect(
       within(dock)
         .getAllByRole('button')
-        .map((button) => button.textContent),
+        .map((button) => button.getAttribute('aria-label')),
     ).toEqual(['New card', 'Undo', 'Redo']);
     expect(within(dock).getByRole('button', { name: 'New card' })).toBeEnabled();
     expect(within(dock).getByRole('button', { name: 'Undo' })).toBeDisabled();

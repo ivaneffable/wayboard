@@ -4,11 +4,15 @@ import type { Card } from '../../cards';
 import { formatDayLabel, useCardActions, useCards } from '../../cards';
 import { BoardView } from './index';
 
-vi.mock('../../cards', () => ({
-  formatDayLabel: vi.fn(),
-  useCardActions: vi.fn(),
-  useCards: vi.fn(),
-}));
+vi.mock('../../cards', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../cards')>();
+  return {
+    ...actual,
+    formatDayLabel: vi.fn(),
+    useCardActions: vi.fn(),
+    useCards: vi.fn(),
+  };
+});
 
 const mockedFormatDayLabel = vi.mocked(formatDayLabel);
 const mockedUseCardActions = vi.mocked(useCardActions);

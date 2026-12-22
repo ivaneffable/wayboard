@@ -4,8 +4,9 @@ import { useRegisterActions, useShortcutListener } from '../actions';
 import { BoardView } from './BoardView';
 import { CardDialog } from './CardDialog';
 import { useUndoRedo } from '../cards';
+import { Icon } from '../common/Icon';
 import { ItineraryView } from './ItineraryView';
-import './App.css';
+import styles from './App.module.css';
 
 type DialogState = null | { mode: 'create' } | { mode: 'edit'; cardId: string };
 
@@ -43,29 +44,39 @@ export function App() {
   const openEditDialog = (cardId: string) => setDialogState({ mode: 'edit', cardId });
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <h1 className="app-brand">Wayboard</h1>
-        <nav aria-label="Workspace view" className="view-switcher">
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <div className={styles.brand}>
+          <span className={styles.brandBadge}>
+            <Icon name="push_pin" className={styles.brandIcon} />
+          </span>
+          <h1 className={styles.brandName}>Wayboard</h1>
+        </div>
+        <nav aria-label="Workspace view" className={styles.viewSwitcher}>
           <button
             type="button"
+            className={styles.viewButton}
             aria-pressed={activeView === 'board'}
             onClick={() => setActiveView('board')}
           >
+            <Icon name="dashboard" className={styles.viewIcon} />
             Board
           </button>
           <button
             type="button"
+            className={styles.viewButton}
             aria-pressed={activeView === 'itinerary'}
             onClick={() => setActiveView('itinerary')}
           >
+            <Icon name="view_agenda" className={styles.viewIcon} />
             Itinerary
           </button>
         </nav>
+        <div className={styles.headerSpacer} aria-hidden="true" />
       </header>
-      <div className="app-body">
+      <div className={styles.body}>
         <ActionToolbar />
-        <main className="app-main">
+        <main className={styles.main}>
           {activeView === 'board' ? (
             <BoardView onCreateCard={openCreateDialog} onEditCard={openEditDialog} />
           ) : (

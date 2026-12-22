@@ -1,6 +1,14 @@
 import { useMemo } from 'react';
-import { formatDayLabel, useCardActions, useCards, type Card } from '../../cards';
-import './ItineraryView.css';
+import {
+  formatDayLabel,
+  getDayTone,
+  useCardActions,
+  useCards,
+  type Card,
+  type DayTone,
+} from '../../cards';
+import { Icon } from '../../common/Icon';
+import styles from './ItineraryView.module.css';
 
 type DayGroup = {
   dayIndex: number | null;
@@ -11,6 +19,21 @@ type ItineraryViewProps = {
   onCreateCard: () => void;
   onEditCard: (cardId: string) => void;
 };
+
+function dayToneClass(tone: DayTone): string | undefined {
+  switch (tone) {
+    case 'unscheduled':
+      return styles.toneUnscheduled;
+    case 'bubblegum':
+      return styles.toneBubblegum;
+    case 'mint':
+      return styles.toneMint;
+    case 'yuzu':
+      return styles.toneYuzu;
+    case 'tangerine':
+      return styles.toneTangerine;
+  }
+}
 
 function groupCardsByDay(cards: readonly Card[]): DayGroup[] {
   const unscheduled: Card[] = [];
@@ -55,44 +78,63 @@ export function ItineraryView({ onCreateCard, onEditCard }: ItineraryViewProps) 
 
   if (cards.length === 0) {
     return (
-      <section className="itinerary-view" aria-label="Itinerary">
-        <p className="view-empty">No stops scheduled yet</p>
-        <button type="button" onClick={onCreateCard}>
-          Add your first card
-        </button>
+      <section className={styles.itineraryView} aria-label="Itinerary">
+        <div className={styles.emptyState}>
+          <div className={styles.emptyCard}>
+            <span className={styles.emptyBadge}>
+              <Icon name="event_note" className={styles.emptyIcon} />
+            </span>
+            <h2 className={styles.emptyHeading}>No stops scheduled yet</h2>
+            <p className={styles.emptyBody}>
+              Cards you add to your board will appear here grouped by day or as unscheduled ideas.
+            </p>
+            <button type="button" className={styles.emptyCta} onClick={onCreateCard}>
+              <Icon name="add" className={styles.emptyCtaIcon} />
+              Add your first card
+            </button>
+          </div>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="itinerary-view" aria-label="Itinerary">
+    <section className={styles.itineraryView} aria-label="Itinerary">
       {groups.map((group) => (
         <section
           key={group.dayIndex === null ? 'unscheduled' : group.dayIndex}
-          className="itinerary-day"
+          className={styles.itineraryDay}
         >
-          <h2>{formatDayLabel(group.dayIndex)}</h2>
-          <p className="itinerary-day-count">{formatCardCount(group.cards.length)}</p>
-          <ol className="itinerary-day-list">
+          <div className={styles.dayHeader}>
+            <h2 className={`${styles.dayTitle} ${dayToneClass(getDayTone(group.dayIndex)) ?? ''}`}>
+              {formatDayLabel(group.dayIndex)}
+            </h2>
+            <p className={styles.dayCount}>{formatCardCount(group.cards.length)}</p>
+          </div>
+          <ol className={styles.dayList}>
             {group.cards.map((card, index) => (
-              <li key={card.id} className="itinerary-card">
-                <span className="itinerary-card-number">{String(index + 1).padStart(2, '0')}</span>
-                <h3>{card.title}</h3>
-                {card.notes !== '' && <p>{card.notes}</p>}
-                <div className="card-controls">
+              <li key={card.id} className={styles.itineraryCard}>
+                <div className={styles.cardHeader}>
+                  <h3 className={styles.cardTitle}>{card.title}</h3>
+                  <span className={styles.cardNumber}>{String(index + 1).padStart(2, '0')}</span>
+                </div>
+                {card.notes !== '' && <p className={styles.cardNotes}>{card.notes}</p>}
+                <div className={styles.cardControls}>
                   <button
                     type="button"
+                    className={styles.editButton}
                     aria-label={`Edit ${card.title}`}
                     onClick={() => onEditCard(card.id)}
                   >
-                    Edit
+                    <Icon name="edit" className={styles.controlIcon} />
                   </button>
                   <button
                     type="button"
+                    className={styles.deleteButton}
                     aria-label={`Delete ${card.title}`}
                     onClick={() => deleteCard(card.id)}
                   >
-                    Delete
+                    <Icon name="delete" className={styles.controlIcon} />
                   </button>
                 </div>
               </li>

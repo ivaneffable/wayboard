@@ -16,3 +16,4 @@ export type CardsSnapshot = {
   readonly byId: Readonly<Record<string, Card>>;
   readonly allIds: readonly string[];
 };
+export type DayTone = 'unscheduled' | 'bubblegum' | 'mint' | 'yuzu' | 'tangerine';

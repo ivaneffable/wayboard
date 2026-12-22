@@ -1,0 +1,249 @@
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+  width: min(28rem, calc(100% - 2 * var(--gutter-lg)));
+  max-height: calc(100% - 2 * var(--gutter-lg));
+  margin: auto;
+  padding: var(--gutter-lg);
+  overflow: auto;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  box-shadow: var(--shadow-manga);
+}
+
+.dialog::backdrop {
+  background: var(--color-scrim);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-display);
+  font-size: var(--text-headline-md);
+  font-weight: 400;
+  line-height: var(--leading-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+}
+
+.closeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  cursor: pointer;
+  user-select: none;
+}
+
+.closeButton:hover {
+  background: var(--color-surface-container);
+}
+
+.closeIcon {
+  font-size: var(--text-title-md);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-md);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label,
+.legend {
+  padding: 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-label-lg);
+  font-weight: 400;
+  line-height: var(--leading-label-lg);
+  letter-spacing: var(--tracking-label-lg);
+}
+
+.control {
+  width: 100%;
+  margin: 0;
+  padding: var(--gutter-sm) var(--gutter-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  font-weight: 400;
+  line-height: var(--leading-body-md);
+  letter-spacing: var(--tracking-body-md);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 0;
+}
+
+.notes {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.dayStepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+  padding: var(--gutter-xs);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-low);
+  user-select: none;
+}
+
+.stepButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  cursor: pointer;
+}
+
+.stepButton:hover:not(:disabled) {
+  background: var(--color-yuzu);
+}
+
+.stepButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepIcon {
+  font-size: var(--text-title-md);
+}
+
+.dayValue {
+  min-width: 8.75rem;
+  padding: var(--gutter-xs) var(--gutter-md);
+  border-radius: var(--radius-full);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-label-lg);
+  font-weight: 400;
+  line-height: var(--leading-label-lg);
+  letter-spacing: var(--tracking-label-lg);
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+  padding-top: var(--gutter-xs);
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+  margin-left: auto;
+}
+
+.deleteButton,
+.cancelButton,
+.submitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gutter-xs);
+  margin: 0;
+  padding: var(--gutter-xs) var(--gutter-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--text-label-lg);
+  font-weight: 400;
+  line-height: var(--leading-label-lg);
+  letter-spacing: var(--tracking-label-lg);
+  cursor: pointer;
+  user-select: none;
+}
+
+.deleteButton {
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+.deleteButton:hover {
+  opacity: 0.9;
+}
+
+.deleteIcon {
+  font-size: var(--text-title-md);
+}
+
+.cancelButton {
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+}
+
+.cancelButton:hover {
+  background: var(--color-surface-container);
+}
+
+.submitButton {
+  padding-inline: var(--gutter-lg);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-jelly-pill);
+  transition: transform var(--duration-jelly) var(--ease-jelly);
+}
+
+.submitButton:hover:not(:disabled) {
+  transform: translateY(var(--hover-lift));
+}
+
+.submitButton:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submitButton:hover:not(:disabled),
+  .submitButton:active:not(:disabled) {
+    transform: none;
+  }
+}
