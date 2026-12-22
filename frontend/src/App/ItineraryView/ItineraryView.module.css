@@ -1,0 +1,311 @@
+.itineraryView {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gutter-lg);
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 6rem var(--gutter-lg) var(--gutter-xl) 6rem;
+  background-color: var(--color-surface);
+  background-image: var(--canvas-dot);
+  background-size: var(--canvas-dot-size);
+}
+
+.itineraryDay {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--gutter-md);
+  width: 18rem;
+  padding: var(--gutter-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-container-low);
+  box-shadow: var(--shadow-manga);
+}
+
+.dayHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+}
+
+.dayTitle {
+  margin: 0;
+  padding: var(--gutter-xs) var(--gutter-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-jelly-pill);
+  font-family: var(--font-display);
+  font-size: var(--text-headline-md);
+  font-weight: 400;
+  line-height: var(--leading-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+}
+
+.toneUnscheduled {
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+}
+
+.toneBubblegum {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.toneMint {
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.toneYuzu {
+  background: var(--color-yuzu);
+  color: var(--color-ink);
+}
+
+.toneTangerine {
+  background: var(--color-tertiary-container);
+  color: var(--color-on-tertiary-container);
+}
+
+.dayCount {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.125rem var(--gutter-sm);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-md);
+  font-weight: var(--weight-mono-md);
+  line-height: var(--leading-mono-md);
+  letter-spacing: var(--tracking-mono-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.dayList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itineraryCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xs);
+  padding: var(--gutter-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-manga-sm);
+  transition: transform var(--duration-jelly) var(--ease-jelly);
+}
+
+.itineraryCard:hover {
+  transform: translateY(var(--hover-lift));
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-title-md);
+  font-weight: 400;
+  line-height: var(--leading-title-md);
+  letter-spacing: var(--tracking-title-md);
+}
+
+.cardNumber {
+  flex-shrink: 0;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-md);
+  font-weight: var(--weight-mono-md);
+  line-height: var(--leading-mono-md);
+  letter-spacing: var(--tracking-mono-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardNotes {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  font-weight: 400;
+  line-height: var(--leading-body-md);
+  letter-spacing: var(--tracking-body-md);
+  text-wrap: pretty;
+}
+
+.cardControls {
+  position: absolute;
+  top: -0.75rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-xs);
+  opacity: 0;
+  transition: opacity var(--duration-jelly) var(--ease-jelly);
+}
+
+.itineraryCard:hover .cardControls,
+.itineraryCard:focus-within .cardControls {
+  opacity: 1;
+}
+
+.editButton,
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-lowest);
+  cursor: pointer;
+}
+
+.editButton {
+  color: var(--color-on-surface);
+}
+
+.editButton:hover {
+  background: var(--color-yuzu);
+}
+
+.deleteButton {
+  color: var(--color-error);
+}
+
+.deleteButton:hover {
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+.controlIcon {
+  font-size: var(--text-label-sm);
+}
+
+.emptyState {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem var(--gutter-xl) var(--gutter-xl) 5rem;
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gutter-sm);
+  max-width: 24rem;
+  padding: var(--gutter-lg);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-manga);
+  text-align: center;
+}
+
+.emptyBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.emptyIcon {
+  font-size: var(--text-headline-md);
+}
+
+.emptyHeading {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-display);
+  font-size: var(--text-headline-md);
+  font-weight: 400;
+  line-height: var(--leading-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+}
+
+.emptyBody {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  font-weight: 400;
+  line-height: var(--leading-body-md);
+  letter-spacing: var(--tracking-body-md);
+  text-wrap: pretty;
+}
+
+.emptyCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gutter-xs);
+  margin-top: var(--gutter-xs);
+  padding: var(--gutter-xs) var(--gutter-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-jelly-pill);
+  font-family: var(--font-body);
+  font-size: var(--text-label-lg);
+  font-weight: 400;
+  line-height: var(--leading-label-lg);
+  letter-spacing: var(--tracking-label-lg);
+  cursor: pointer;
+  transition: transform var(--duration-jelly) var(--ease-jelly);
+}
+
+.emptyCta:hover {
+  transform: translateY(var(--hover-lift));
+}
+
+.emptyCta:active {
+  transform: translateY(2px);
+}
+
+.emptyCtaIcon {
+  font-size: var(--text-title-md);
+}
+
+@media (hover: none) {
+  .cardControls {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .itineraryCard:hover,
+  .emptyCta:hover,
+  .emptyCta:active {
+    transform: none;
+  }
+}

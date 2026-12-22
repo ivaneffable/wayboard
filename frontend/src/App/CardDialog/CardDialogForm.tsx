@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent, type SyntheticEvent } from 'react';
 import { formatDayLabel, type Card } from '../../cards';
-import './CardDialogForm.css';
+import { Icon } from '../../common/Icon';
+import styles from './CardDialogForm.module.css';
 
 export type CardFormValues = { title: string; notes: string; dayIndex: number | null };
 
@@ -82,65 +83,89 @@ export function CardDialogForm({ card, onSubmit, onDelete, onClose }: CardDialog
   return (
     <dialog
       ref={dialogRef}
-      className="card-dialog"
+      className={styles.dialog}
       aria-labelledby={headingId}
       onCancel={handleCancel}
     >
-      <header className="card-dialog-header">
-        <h2 id={headingId}>{isEdit ? 'Edit card' : 'New card'}</h2>
-        <button type="button" aria-label="Close dialog" onClick={onClose}>
-          Close
+      <header className={styles.header}>
+        <h2 id={headingId} className={styles.heading}>
+          {isEdit ? 'Edit card' : 'New card'}
+        </h2>
+        <button
+          type="button"
+          className={styles.closeButton}
+          aria-label="Close dialog"
+          onClick={onClose}
+        >
+          <Icon name="close" className={styles.closeIcon} />
         </button>
       </header>
-      <form className="card-dialog-form" onSubmit={handleSubmit}>
-        <div className="card-dialog-field">
-          <label htmlFor={titleId}>Title</label>
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor={titleId}>
+            Title
+          </label>
           <input
             id={titleId}
             ref={titleRef}
+            className={styles.control}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
         </div>
-        <div className="card-dialog-field">
-          <label htmlFor={notesId}>Notes</label>
-          <textarea id={notesId} value={notes} onChange={(event) => setNotes(event.target.value)} />
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor={notesId}>
+            Notes
+          </label>
+          <textarea
+            id={notesId}
+            className={`${styles.control} ${styles.notes}`}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+          />
         </div>
-        <fieldset className="card-dialog-field">
-          <legend id={dayId}>Day</legend>
-          <div className="card-dialog-day-stepper">
+        <fieldset className={styles.field}>
+          <legend id={dayId} className={styles.legend}>
+            Day
+          </legend>
+          <div className={styles.dayStepper}>
             <button
               type="button"
+              className={styles.stepButton}
               aria-label="Previous day"
               disabled={dayIndex === null}
               onClick={() => setDayIndex(stepDayBack(dayIndex))}
             >
-              Previous
+              <Icon name="remove" className={styles.stepIcon} />
             </button>
-            <output aria-live="polite" aria-labelledby={dayId}>
+            <output className={styles.dayValue} aria-live="polite" aria-labelledby={dayId}>
               {formatDayLabel(dayIndex)}
             </output>
             <button
               type="button"
+              className={styles.stepButton}
               aria-label="Next day"
               onClick={() => setDayIndex(stepDayForward(dayIndex))}
             >
-              Next
+              <Icon name="add" className={styles.stepIcon} />
             </button>
           </div>
         </fieldset>
-        <div className="card-dialog-footer">
+        <div className={styles.footer}>
           {isEdit && (
-            <button type="button" onClick={onDelete}>
+            <button type="button" className={styles.deleteButton} onClick={onDelete}>
+              <Icon name="delete" className={styles.deleteIcon} />
               Delete
             </button>
           )}
-          <button type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" disabled={!canSubmit}>
-            {isEdit ? 'Save' : 'Create card'}
-          </button>
+          <div className={styles.footerActions}>
+            <button type="button" className={styles.cancelButton} onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className={styles.submitButton} disabled={!canSubmit}>
+              {isEdit ? 'Save' : 'Create card'}
+            </button>
+          </div>
         </div>
       </form>
     </dialog>
