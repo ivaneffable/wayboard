@@ -16,7 +16,12 @@ export function App() {
   const { undo, redo, canUndo, canRedo } = useUndoRedo();
 
   useRegisterActions([
-    { id: 'card.create', label: 'New card', run: () => setDialogState({ mode: 'create' }) },
+    {
+      id: 'card.create',
+      label: 'New card',
+      enabled: activeView === 'board',
+      run: () => setDialogState({ mode: 'create' }),
+    },
     { id: 'history.undo', label: 'Undo', shortcut: '$mod+z', enabled: canUndo, run: undo },
     {
       id: 'history.redo',
@@ -80,7 +85,7 @@ export function App() {
           {activeView === 'board' ? (
             <BoardView onCreateCard={openCreateDialog} onEditCard={openEditDialog} />
           ) : (
-            <ItineraryView onCreateCard={openCreateDialog} onEditCard={openEditDialog} />
+            <ItineraryView onShowBoard={() => setActiveView('board')} onEditCard={openEditDialog} />
           )}
         </main>
       </div>

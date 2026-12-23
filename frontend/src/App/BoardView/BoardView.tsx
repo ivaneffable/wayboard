@@ -1,21 +1,9 @@
-import { formatDayLabel, getDayTone, useCardActions, useCards, type DayTone } from '../../cards';
+import { useEffect, useRef } from 'react';
+import { useCardActions, useCards } from '../../cards';
 import { Icon } from '../../common/Icon';
 import styles from './BoardView.module.css';
-
-function dayToneClass(tone: DayTone): string | undefined {
-  switch (tone) {
-    case 'unscheduled':
-      return styles.toneUnscheduled;
-    case 'bubblegum':
-      return styles.toneBubblegum;
-    case 'mint':
-      return styles.toneMint;
-    case 'yuzu':
-      return styles.toneYuzu;
-    case 'tangerine':
-      return styles.toneTangerine;
-  }
-}
+import { Card } from './Card';
+import { useCardDrag } from './useCardDrag';
 
 type BoardViewProps = {
   onCreateCard: () => void;
@@ -24,7 +12,37 @@ type BoardViewProps = {
 
 export function BoardView({ onCreateCard, onEditCard }: BoardViewProps) {
   const cards = useCards();
-  const { deleteCard } = useCardActions();
+  const { deleteCard, updateCard } = useCardActions();
+  const prevIdsRef = useRef<readonly string[] | null>(null);
+  const cardElementsRef = useRef(new Map<string, HTMLElement>());
+  const drag = useCardDrag({ cards, updateCard });
+
+  useEffect(() => {
+    const currentIds = cards.map((card) => card.id);
+
+    if (prevIdsRef.current === null) {
+      prevIdsRef.current = currentIds;
+      return;
+    }
+
+    const previousIds = new Set(prevIdsRef.current);
+    const newId = currentIds.find((id) => !previousIds.has(id));
+    prevIdsRef.current = currentIds;
+
+    if (newId === undefined) {
+      return;
+    }
+
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+
+    cardElementsRef.current.get(newId)?.scrollIntoView?.({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior,
+    });
+  }, [cards]);
 
   if (cards.length === 0) {
     return (
@@ -49,39 +67,51 @@ export function BoardView({ onCreateCard, onEditCard }: BoardViewProps) {
   }
 
   return (
-    <section className={styles.boardView} aria-label="Board">
+    <section
+      className={
+        drag.boardDragging ? `${styles.boardView} ${styles.boardViewDragging}` : styles.boardView
+      }
+      aria-label="Board"
+    >
       <ul className={styles.boardCanvas}>
-        {cards.map((card) => (
-          <li key={card.id} className={styles.boardCard} style={{ left: card.x, top: card.y }}>
-            <div className={styles.cardHeader}>
-              <h2 className={styles.cardTitle}>{card.title}</h2>
-              <span
-                className={`${styles.dayBadge} ${dayToneClass(getDayTone(card.dayIndex)) ?? ''}`}
-              >
-                {formatDayLabel(card.dayIndex)}
-              </span>
-            </div>
-            {card.notes !== '' && <p className={styles.cardNotes}>{card.notes}</p>}
-            <div className={styles.cardControls}>
-              <button
-                type="button"
-                className={styles.editButton}
-                aria-label={`Edit ${card.title}`}
-                onClick={() => onEditCard(card.id)}
-              >
-                <Icon name="edit" className={styles.controlIcon} />
-              </button>
-              <button
-                type="button"
-                className={styles.deleteButton}
-                aria-label={`Delete ${card.title}`}
-                onClick={() => deleteCard(card.id)}
-              >
-                <Icon name="delete" className={styles.controlIcon} />
-              </button>
-            </div>
-          </li>
-        ))}
+        {cards.map((card) => {
+          const view = drag.cardView(card);
+          const freeze = view.dragging || drag.freezeTransition;
+
+          return (
+            <li
+              key={card.id}
+              ref={(element) => {
+                if (element === null) {
+                  cardElementsRef.current.delete(card.id);
+                  return;
+                }
+                cardElementsRef.current.set(card.id, element);
+              }}
+              className={
+                freeze ? `${styles.boardCard} ${styles.boardCardDragging}` : styles.boardCard
+              }
+              style={{
+                left: card.x,
+                top: card.y,
+                zIndex: view.zIndex,
+                transform: view.transform,
+                // Skip the hover transform transition while dragging so translate3d
+                // tracks the pointer, and for one frame after drop/cancel so clearing
+                // that transform does not animate. undefined restores the CSS jelly ease.
+                transition: freeze ? 'none' : undefined,
+              }}
+              {...view.pointerHandlers}
+            >
+              <Card
+                card={card}
+                dragging={freeze}
+                onEdit={() => onEditCard(card.id)}
+                onDelete={() => deleteCard(card.id)}
+              />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

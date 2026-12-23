@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Card, CardsSnapshot, CreateCardInput, UpdateCardPatch } from '../types';
 import type { CardsStore } from './cardsStore';
+import { createCardsStore } from './cardsStore';
 import { createCardsHistory } from './cardsHistory';
 
 function makeCard(overrides: Partial<Card> & Pick<Card, 'id' | 'title'>): Card {
@@ -9,6 +10,7 @@ function makeCard(overrides: Partial<Card> & Pick<Card, 'id' | 'title'>): Card {
     dayIndex: null,
     x: 0,
     y: 0,
+    zIndex: 1,
     createdAt: 1,
     updatedAt: 1,
     ...overrides,
@@ -50,7 +52,7 @@ function createFakeStore(initialCards: Card[] = []) {
       const existing = snapshot.byId[id];
       if (!existing) return undefined;
 
-      const keys = ['title', 'notes', 'dayIndex', 'x', 'y'] as const;
+      const keys = ['title', 'notes', 'dayIndex', 'x', 'y', 'zIndex'] as const;
       let changed = false;
       const next: Card = { ...existing };
       for (const key of keys) {
@@ -301,6 +303,47 @@ describe('createCardsHistory', () => {
       store.updateCard.mockClear();
       expect(history.redo()).toBe(true);
       expect(store.updateCard).toHaveBeenCalledWith('c1', { title: 'Airport' });
+    });
+
+    it('undoes a drop by restoring x, y and zIndex; redo reapplies', () => {
+      const store = createCardsStore();
+      const history = createCardsHistory(store);
+      const created = history.createCard({ title: 'A', x: 10, y: 20 });
+
+      history.updateCard(created.id, { x: 40, y: 50, zIndex: 5 });
+
+      expect(history.undo()).toBe(true);
+      expect(store.getSnapshot().byId[created.id]).toEqual(
+        expect.objectContaining({
+          x: 10,
+          y: 20,
+          zIndex: created.zIndex,
+        }),
+      );
+      expect(history.getStatus().canUndo).toBe(true);
+
+      expect(history.redo()).toBe(true);
+      expect(store.getSnapshot().byId[created.id]).toEqual(
+        expect.objectContaining({
+          x: 40,
+          y: 50,
+          zIndex: 5,
+        }),
+      );
+    });
+
+    it('undoing a create and redoing it restores the same zIndex', () => {
+      const store = createCardsStore();
+      const history = createCardsHistory(store);
+      history.createCard({ title: 'A' });
+      const created = history.createCard({ title: 'B' });
+      const zIndex = created.zIndex;
+
+      expect(history.undo()).toBe(true);
+      expect(store.getSnapshot().byId[created.id]).toBeUndefined();
+
+      expect(history.redo()).toBe(true);
+      expect(store.getSnapshot().byId[created.id]?.zIndex).toBe(zIndex);
     });
 
     it('undoes in LIFO order', () => {

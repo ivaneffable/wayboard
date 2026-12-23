@@ -68,6 +68,24 @@ describe('ActionToolbar', () => {
     expect(screen.getByRole('button', { name: 'Redo' })).toBeEnabled();
   });
 
+  it('omits New card when card.create is disabled and still shows Undo and Redo', () => {
+    render(
+      <Probe
+        actions={[
+          makeAction({ id: 'card.create', label: 'New card', enabled: false }),
+          makeAction({ id: 'history.undo', label: 'Undo' }),
+          makeAction({ id: 'history.redo', label: 'Redo' }),
+        ]}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'New card' })).not.toBeInTheDocument();
+    expect(toolbarButtons().map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Undo',
+      'Redo',
+    ]);
+  });
+
   it('runs an enabled action on click and ignores a disabled one', () => {
     const createRun = vi.fn();
     const undoRun = vi.fn();

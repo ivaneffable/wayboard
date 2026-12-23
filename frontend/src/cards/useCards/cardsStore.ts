@@ -58,6 +58,7 @@ export function createCardsStore(initialCards?: Card[]): CardsStore {
 
   function createCard(input: CreateCardInput): Card {
     const now = Date.now();
+    const zIndex = Math.max(0, ...Object.values(snapshot.byId).map((card) => card.zIndex)) + 1;
     const card: Card = {
       id: crypto.randomUUID(),
       title: input.title,
@@ -65,6 +66,7 @@ export function createCardsStore(initialCards?: Card[]): CardsStore {
       dayIndex: input.dayIndex ?? null,
       x: input.x ?? 0,
       y: input.y ?? 0,
+      zIndex,
       createdAt: now,
       updatedAt: now,
     };
@@ -81,7 +83,7 @@ export function createCardsStore(initialCards?: Card[]): CardsStore {
     const existing = snapshot.byId[id];
     if (!existing) return undefined;
 
-    const keys = ['title', 'notes', 'dayIndex', 'x', 'y'] as const;
+    const keys = ['title', 'notes', 'dayIndex', 'x', 'y', 'zIndex'] as const;
     let changed = false;
     const next: Card = { ...existing };
 

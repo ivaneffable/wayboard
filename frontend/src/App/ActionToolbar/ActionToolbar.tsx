@@ -19,6 +19,7 @@ export function ActionToolbar() {
       {TOOLBAR_ACTION_IDS.map((id) => {
         const action = actions.find((entry) => entry.id === id);
         if (!action) return null;
+        if (id === 'card.create' && action.enabled === false) return null;
         const isPrimary = id === 'card.create';
 
         return (
