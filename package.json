@@ -6,6 +6,8 @@
     "build": "pnpm --filter @wayboard/frontend build",
     "typecheck": "pnpm --filter @wayboard/frontend typecheck",
     "test": "pnpm --filter @wayboard/frontend test",
+    "test:e2e": "pnpm --filter @wayboard/frontend test:e2e",
+    "test:e2e:ui": "pnpm --filter @wayboard/frontend test:e2e:ui",
     "deps:check": "pnpm --filter @wayboard/frontend deps:check",
     "lint": "oxlint",
     "fmt": "oxfmt",
