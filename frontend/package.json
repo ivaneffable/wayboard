@@ -7,8 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -b",
     "test": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "deps:check": "depcruise src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
@@ -17,6 +19,7 @@
     "tinykeys": "^4.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.13.0",

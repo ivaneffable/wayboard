@@ -7,3 +7,7 @@ dist
 .env.*
 coverage
 openspec
+playwright-report/
+test-results/
+blob-report/
+**/playwright/.cache/
