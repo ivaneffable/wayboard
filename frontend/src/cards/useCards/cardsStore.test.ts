@@ -8,6 +8,7 @@ function makeCard(overrides: Partial<Card> & Pick<Card, 'id' | 'title'>): Card {
     dayIndex: null,
     x: 0,
     y: 0,
+    zIndex: 1,
     createdAt: 1,
     updatedAt: 1,
     ...overrides,
@@ -98,6 +99,7 @@ describe('createCardsStore', () => {
         dayIndex: null,
         x: 0,
         y: 0,
+        zIndex: 1,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       });
@@ -153,6 +155,32 @@ describe('createCardsStore', () => {
 
       expect(first.id).not.toBe(second.id);
     });
+
+    it('assigns zIndex 1 on an empty store', () => {
+      const store = createCardsStore();
+      const card = store.createCard({ title: 'First' });
+
+      expect(card.zIndex).toBe(1);
+    });
+
+    it('assigns max zIndex + 1 with existing cards', () => {
+      const store = createCardsStore();
+      store.createCard({ title: 'A' });
+      store.createCard({ title: 'B' });
+      const third = store.createCard({ title: 'C' });
+
+      expect(third.zIndex).toBe(3);
+    });
+
+    it('assigns max zIndex + 1 from initialCards', () => {
+      const cardA = makeCard({ id: 'a', title: 'A', zIndex: 2 });
+      const cardB = makeCard({ id: 'b', title: 'B', zIndex: 7 });
+      const store = createCardsStore([cardA, cardB]);
+
+      const created = store.createCard({ title: 'C' });
+
+      expect(created.zIndex).toBe(8);
+    });
   });
 
   describe('Update card', () => {
@@ -175,6 +203,7 @@ describe('createCardsStore', () => {
         dayIndex: null,
         x: 0,
         y: 0,
+        zIndex: 1,
         createdAt: 1000,
         updatedAt: Date.now(),
       });
@@ -190,6 +219,38 @@ describe('createCardsStore', () => {
       const updated = store.updateCard('a', { dayIndex: null });
 
       expect(updated?.dayIndex).toBeNull();
+    });
+
+    it('patches x, y and zIndex as one change', () => {
+      const cardA = makeCard({ id: 'a', title: 'A', x: 10, y: 20, zIndex: 1 });
+      const store = createCardsStore([cardA]);
+      const before = store.getSnapshot();
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      const updated = store.updateCard('a', { x: 40, y: 50, zIndex: 2 });
+      const after = store.getSnapshot();
+
+      expect(updated).toEqual(expect.objectContaining({ id: 'a', x: 40, y: 50, zIndex: 2 }));
+      expect(after).not.toBe(before);
+      expect(after.byId.a).toBe(updated);
+      expect(after.allIds).toBe(before.allIds);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves allIds order unchanged when updating zIndex', () => {
+      const cardA = makeCard({ id: 'a', title: 'A', zIndex: 1 });
+      const cardB = makeCard({ id: 'b', title: 'B', zIndex: 2 });
+      const cardC = makeCard({ id: 'c', title: 'C', zIndex: 3 });
+      const store = createCardsStore([cardA, cardB, cardC]);
+      const before = store.getSnapshot();
+
+      store.updateCard('a', { zIndex: 4 });
+      const after = store.getSnapshot();
+
+      expect(after.allIds).toEqual(['a', 'b', 'c']);
+      expect(after.allIds).toBe(before.allIds);
+      expect(after.byId.a?.zIndex).toBe(4);
     });
   });
 
@@ -314,6 +375,16 @@ describe('createCardsStore', () => {
       expect(after.byId.b).toBe(cardB);
       expect(after.byId.b?.updatedAt).toBe(2000);
       expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the restored card zIndex', () => {
+      const cardA = makeCard({ id: 'a', title: 'A', zIndex: 1 });
+      const cardB = makeCard({ id: 'b', title: 'B', zIndex: 9 });
+      const store = createCardsStore([cardA]);
+
+      expect(store.restoreCard(cardB, 1)).toBe(true);
+      expect(store.getSnapshot().byId.b).toBe(cardB);
+      expect(store.getSnapshot().byId.b?.zIndex).toBe(9);
     });
 
     it('appends when restoring at or past the end', () => {

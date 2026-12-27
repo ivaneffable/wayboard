@@ -42,7 +42,25 @@ function polyfillDialogElement() {
   });
 }
 
+function polyfillMatchMedia() {
+  if (typeof window.matchMedia === 'function') {
+    return;
+  }
+
+  window.matchMedia = (query: string): MediaQueryList => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  });
+}
+
 polyfillDialogElement();
+polyfillMatchMedia();
 
 afterEach(() => {
   cleanup();

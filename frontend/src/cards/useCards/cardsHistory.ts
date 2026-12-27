@@ -18,7 +18,7 @@ export type CardsHistory = Pick<CardsStore, 'createCard' | 'updateCard' | 'delet
 
 const HISTORY_LIMIT = 25;
 
-const UPDATE_KEYS = ['title', 'notes', 'dayIndex', 'x', 'y'] as const;
+const UPDATE_KEYS = ['title', 'notes', 'dayIndex', 'x', 'y', 'zIndex'] as const;
 
 type Direction = 'undo' | 'redo';
 

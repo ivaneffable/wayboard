@@ -296,4 +296,124 @@ describe('App', () => {
 
     expect(screen.queryByRole('heading', { name: 'Museum' })).not.toBeInTheDocument();
   });
+
+  it('shows New card on the Board toolbar and hides it on the Itinerary', () => {
+    render(<App />);
+
+    const dock = screen.getByRole('complementary', { name: 'Workspace actions' });
+    expect(within(dock).getByRole('button', { name: 'New card' })).toBeInTheDocument();
+
+    fireEvent.click(getViewButton('Itinerary'));
+
+    const itineraryDock = screen.getByRole('complementary', { name: 'Workspace actions' });
+    expect(
+      within(itineraryDock).queryByRole('button', { name: 'New card' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(itineraryDock)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Undo', 'Redo']);
+  });
+
+  it('switches to the Board from the Itinerary empty-state Go to Board button', () => {
+    render(<App />);
+
+    fireEvent.click(getViewButton('Itinerary'));
+
+    expect(screen.getByRole('region', { name: 'Itinerary' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Board' }));
+
+    expect(screen.getByRole('region', { name: 'Board' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Itinerary' })).not.toBeInTheDocument();
+    expect(getViewButton('Board')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('places new Board cards as a deck and undoes the last create', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'New card' }));
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'First stop' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create card' }));
+
+    const firstCard = screen.getByRole('heading', { name: 'First stop' }).closest('li');
+    expect(firstCard).not.toBeNull();
+    expect(Number.parseFloat(firstCard!.style.left)).toBe(40);
+    expect(Number.parseFloat(firstCard!.style.top)).toBe(40);
+    expect(Number.parseFloat(firstCard!.style.zIndex)).toBe(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'New card' }));
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Second stop' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create card' }));
+
+    const secondCard = screen.getByRole('heading', { name: 'Second stop' }).closest('li');
+    expect(secondCard).not.toBeNull();
+    expect(Number.parseFloat(secondCard!.style.left)).toBe(40);
+    expect(Number.parseFloat(secondCard!.style.top)).toBe(90);
+    expect(Number.parseFloat(secondCard!.style.zIndex)).toBeGreaterThan(
+      Number.parseFloat(firstCard!.style.zIndex),
+    );
+
+    const snapshot = cardsStore.getSnapshot();
+    const first = snapshot.allIds
+      .map((id) => snapshot.byId[id])
+      .find((card) => card?.title === 'First stop');
+    const second = snapshot.allIds
+      .map((id) => snapshot.byId[id])
+      .find((card) => card?.title === 'Second stop');
+    expect(first).toMatchObject({ x: 40, y: 40, zIndex: 1 });
+    expect(second).toMatchObject({ x: 40, y: 90, zIndex: 2 });
+    expect(second!.zIndex).toBeGreaterThan(first!.zIndex);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(screen.queryByRole('heading', { name: 'Second stop' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'First stop' })).toBeInTheDocument();
+    expect(cardsStore.getSnapshot().allIds).toHaveLength(1);
+  });
+
+  it('edits and deletes a card from the Itinerary', () => {
+    const { createCard } = useCardActions();
+
+    act(() => {
+      createCard({ title: 'Museum', dayIndex: 0 });
+    });
+
+    render(<App />);
+    fireEvent.click(getViewButton('Itinerary'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Museum' }));
+
+    expect(screen.getByRole('dialog', { name: 'Edit card' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Gallery' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gallery' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Itinerary' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Gallery' }));
+
+    expect(screen.queryByRole('heading', { name: 'Gallery' })).not.toBeInTheDocument();
+  });
+
+  it('hides New card on the Itinerary and ignores card.create', () => {
+    render(<App />);
+    const { result } = renderHook(() => useRunAction());
+
+    fireEvent.click(getViewButton('Itinerary'));
+
+    const dock = screen.getByRole('complementary', { name: 'Workspace actions' });
+    expect(within(dock).queryByRole('button', { name: 'New card' })).not.toBeInTheDocument();
+
+    const before = cardsStore.getSnapshot();
+    let created: boolean | undefined;
+    act(() => {
+      created = result.current('card.create');
+    });
+
+    expect(created).toBe(false);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(cardsStore.getSnapshot()).toBe(before);
+  });
 });

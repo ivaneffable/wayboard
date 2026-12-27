@@ -1,0 +1,166 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+  width: 16.25rem;
+  padding: var(--gutter-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-manga);
+  user-select: none;
+  transition: transform var(--duration-jelly) var(--ease-jelly);
+}
+
+.card:hover {
+  transform: translateY(var(--hover-lift));
+}
+
+.cardDragging,
+.cardDragging:hover {
+  transform: none;
+  transition: none;
+  cursor: grabbing;
+  box-shadow: 8px 8px 0 var(--color-ink);
+}
+
+.cardDragging * {
+  cursor: grabbing;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gutter-sm);
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-title-md);
+  font-weight: 400;
+  line-height: var(--leading-title-md);
+  letter-spacing: var(--tracking-title-md);
+}
+
+.dayBadge {
+  flex-shrink: 0;
+  padding: 0.125rem var(--gutter-sm);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--text-label-sm);
+  font-weight: 400;
+  line-height: var(--leading-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.toneUnscheduled {
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+}
+
+.toneBubblegum {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.toneMint {
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.toneYuzu {
+  background: var(--color-yuzu);
+  color: var(--color-ink);
+}
+
+.toneTangerine {
+  background: var(--color-tertiary-container);
+  color: var(--color-on-tertiary-container);
+}
+
+.cardNotes {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  font-weight: 400;
+  line-height: var(--leading-body-md);
+  letter-spacing: var(--tracking-body-md);
+  text-wrap: pretty;
+}
+
+.cardControls {
+  position: absolute;
+  top: -0.75rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-xs);
+  opacity: 0;
+  transition: opacity var(--duration-jelly) var(--ease-jelly);
+}
+
+.card:hover .cardControls,
+.card:focus-within .cardControls {
+  opacity: 1;
+}
+
+.editButton,
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-lowest);
+  cursor: pointer;
+}
+
+.editButton {
+  color: var(--color-on-surface);
+}
+
+.editButton:hover {
+  background: var(--color-yuzu);
+}
+
+.deleteButton {
+  color: var(--color-error);
+}
+
+.deleteButton:hover {
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+.controlIcon {
+  font-size: var(--text-label-sm);
+}
+
+@media (hover: none) {
+  .cardControls {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .cardDragging,
+  .cardDragging:hover {
+    transform: none;
+  }
+
+  .card,
+  .cardDragging {
+    transition: none;
+  }
+}

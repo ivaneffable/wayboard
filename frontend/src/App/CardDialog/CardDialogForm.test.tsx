@@ -10,6 +10,7 @@ const editCard: Card = {
   dayIndex: 1,
   x: 40,
   y: 80,
+  zIndex: 1,
   createdAt: 0,
   updatedAt: 0,
 };

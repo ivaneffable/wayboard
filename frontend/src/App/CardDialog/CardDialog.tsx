@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { findNextCardPosition } from './findNextCardPosition';
+import { findBoardCardPosition } from './findBoardCardPosition';
 import { useCard, useCardActions, useCards } from '../../cards';
 import { CardDialogForm, type CardFormValues } from './CardDialogForm';
 
@@ -8,7 +8,7 @@ function CreateCardDialog({ onClose }: { onClose: () => void }) {
   const { createCard } = useCardActions();
 
   function handleSubmit(values: CardFormValues) {
-    createCard({ ...values, ...findNextCardPosition(cards) });
+    createCard({ ...values, ...findBoardCardPosition(cards) });
     onClose();
   }
 

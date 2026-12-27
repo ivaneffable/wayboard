@@ -14,16 +14,16 @@ beforeEach(async () => {
 
 function renderItinerary(
   props: {
-    onCreateCard?: () => void;
+    onShowBoard?: () => void;
     onEditCard?: (cardId: string) => void;
   } = {},
 ) {
-  const onCreateCard = props.onCreateCard ?? vi.fn();
+  const onShowBoard = props.onShowBoard ?? vi.fn();
   const onEditCard = props.onEditCard ?? vi.fn();
   return {
-    onCreateCard,
+    onShowBoard,
     onEditCard,
-    ...render(<ItineraryView onCreateCard={onCreateCard} onEditCard={onEditCard} />),
+    ...render(<ItineraryView onShowBoard={onShowBoard} onEditCard={onEditCard} />),
   };
 }
 
@@ -117,11 +117,11 @@ describe('ItineraryView', () => {
     expect(screen.queryByRole('heading', { name: 'Museum' })).not.toBeInTheDocument();
   });
 
-  it('calls onCreateCard from the empty-state Add your first card button', () => {
-    const { onCreateCard } = renderItinerary();
+  it('calls onShowBoard from the empty-state Go to Board button', () => {
+    const { onShowBoard } = renderItinerary();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add your first card' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Board' }));
 
-    expect(onCreateCard).toHaveBeenCalledTimes(1);
+    expect(onShowBoard).toHaveBeenCalledTimes(1);
   });
 });

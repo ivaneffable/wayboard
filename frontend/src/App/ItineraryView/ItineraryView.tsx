@@ -16,7 +16,7 @@ type DayGroup = {
 };
 
 type ItineraryViewProps = {
-  onCreateCard: () => void;
+  onShowBoard: () => void;
   onEditCard: (cardId: string) => void;
 };
 
@@ -71,7 +71,7 @@ function formatCardCount(count: number): string {
   return count === 1 ? '1 card' : `${count} cards`;
 }
 
-export function ItineraryView({ onCreateCard, onEditCard }: ItineraryViewProps) {
+export function ItineraryView({ onShowBoard, onEditCard }: ItineraryViewProps) {
   const cards = useCards();
   const { deleteCard } = useCardActions();
   const groups = useMemo(() => groupCardsByDay(cards), [cards]);
@@ -88,9 +88,9 @@ export function ItineraryView({ onCreateCard, onEditCard }: ItineraryViewProps) 
             <p className={styles.emptyBody}>
               Cards you add to your board will appear here grouped by day or as unscheduled ideas.
             </p>
-            <button type="button" className={styles.emptyCta} onClick={onCreateCard}>
-              <Icon name="add" className={styles.emptyCtaIcon} />
-              Add your first card
+            <button type="button" className={styles.emptyCta} onClick={onShowBoard}>
+              <Icon name="dashboard" className={styles.emptyCtaIcon} />
+              Go to Board
             </button>
           </div>
         </div>
